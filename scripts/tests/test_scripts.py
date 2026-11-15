@@ -103,8 +103,7 @@ class ScriptTests(unittest.TestCase):
                     ))
                     self.assertEqual((skill / "SKILL.md").read_text(), "custom Blazor skill")
 
-    def test_defaults_include_mutation_testing_skill_in_every_mode(self):
-        source = KIT / "skills" / "mutation-testing"
+    def test_defaults_include_shared_skills_in_every_mode(self):
         for mode in ("", "--godot", "--blazor"):
             with self.subTest(mode=mode):
                 target = self.root / (mode.lstrip("-") or "standard")
@@ -115,12 +114,14 @@ class ScriptTests(unittest.TestCase):
                     KIT / "scripts" / "apply-project-files", target,
                     *([mode] if mode else []),
                 ))
-                skill = target / ".claude" / "skills" / "mutation-testing"
-                for file in source.rglob("*"):
-                    if file.is_file():
-                        self.assertEqual(
-                            (skill / file.relative_to(source)).read_bytes(), file.read_bytes(),
-                        )
+                for name in ("mutation-testing", "typescript-standards", "ui-design"):
+                    source = KIT / "skills" / name
+                    skill = target / ".claude" / "skills" / name
+                    for file in source.rglob("*"):
+                        if file.is_file():
+                            self.assertEqual(
+                                (skill / file.relative_to(source)).read_bytes(), file.read_bytes(),
+                            )
 
     def test_defaults_preserve_existing_files_and_skill_directories(self):
         target = self.root / "existing project"
@@ -191,7 +192,8 @@ class ScriptTests(unittest.TestCase):
                         self.assertEqual(
                             sorted(path.name for path in skills.iterdir()),
                             (["blazor-frontend"] if starter == "mudblazor" else [])
-                            + ["csharp-standards", "feature-specs", "mutation-testing"],
+                            + ["csharp-standards", "feature-specs", "mutation-testing",
+                               "typescript-standards", "ui-design"],
                         )
                         for skill in skills.iterdir():
                             source = KIT / "skills" / skill.name
@@ -346,7 +348,8 @@ class ScriptTests(unittest.TestCase):
                 self.assertEqual(
                     sorted(path.name for path in skills.iterdir()),
                     ["aseprite", "csharp-standards", "feature-specs", "godot-engine",
-                     "godot-playtesting", "mutation-testing", "pixel-art-design", "strudel-music"],
+                     "godot-playtesting", "mutation-testing", "pixel-art-design", "strudel-music",
+                     "typescript-standards", "ui-design"],
                 )
                 self.assertEqual(list(skills.rglob("__pycache__")), [])
                 for filename in ("AGENTS.md", "CLAUDE.md", "Directory.Build.props"):

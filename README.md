@@ -61,6 +61,8 @@ Common skills I use across my .NET projects. Some are Godot-specific, so I use a
 | [mutation-testing](skills/mutation-testing/SKILL.md) | Run Stryker.NET mutation tests and prioritize easier, high-value test improvements when making suggestions. Since Stryker does not yet officially support Xunit.V3 in GA yet, this will also create an XUnit V2 clone of a V3 project to run against. |
 | [pixel-art-design](skills/pixel-art-design/SKILL.md) | The `aseprite` skill instructs AI on how to use Aseprite's functions to create pixel art. By contrast, this skill instructs AI on how to *design* good pixel art (or good enough for prototypes, anyway). |
 | [strudel-music](skills/strudel-music/SKILL.md) | Requires Node.js. Instructs AI on both how to use [Strudel](https://strudel.cc) and how to design nice-sounding music and sound effects (again, nice enough for prototypes!) with it. Will look for and download to `~/.strudel-skill-soundfonts` (configurable with `STRUDEL_SOUNDFONT_DIR`) multiple SoundFonts it can use to make music with. These are placed in your user folder, independent of the dev-kit, so they aren't duplicated in each project, as they can add up in size. If the SoundFont license is not one that grants commercial permission to use, it will alert the user. |
+| [typescript-standards](skills/typescript-standards/SKILL.md) | General TypeScript and React standards. |
+| [ui-design](skills/ui-design/SKILL.md) | Language-agnostic guidance for designing UI. |
 
 ## Analyzers
 
@@ -107,10 +109,10 @@ There are some files that projects or solutions share and should always be copie
 | File | Description |
 | --- | --- |
 | `.editorconfig` | C# preferences.`DWARD0006` is on for test projects. |
-| `Directory.Build.props` | Always treat warnings as errors. |
+| `Directory.Build.props` | Treat warnings as errors and enforce code style during builds. |
 | `AGENTS.md` | AI instructions; self-explanatory. |
 | `CLAUDE.md` | Just points to `@AGENTS.md`, if using Claude Code. |
-| `skills/` | Includes `csharp-standards`, `feature-specs`, and `mutation-testing` for all projects; `blazor-frontend` for Blazor projects; and `aseprite`, `godot-engine`, `godot-playtesting`, `pixel-art-design`, and `strudel-music` for Godot projects. Non-Godot projects omit the `godot-development` reference and table entry from `csharp-standards`. |
+| `skills/` | Includes `csharp-standards`, `feature-specs`, `mutation-testing`, `typescript-standards`, and `ui-design` for all projects; `blazor-frontend` for Blazor projects; and `aseprite`, `godot-engine`, `godot-playtesting`, `pixel-art-design`, and `strudel-music` for Godot projects. Non-Godot projects omit the `godot-development` reference and table entry from `csharp-standards`. |
 
 ## Scripts
 

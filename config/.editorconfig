@@ -10,6 +10,7 @@ dotnet_diagnostic.DWARD0005.severity = error
 dotnet_diagnostic.CA1031.severity = error
 dotnet_diagnostic.CA2200.severity = error
 dotnet_diagnostic.CA2016.severity = error
+dotnet_diagnostic.IDE0072.severity = error
 dotnet_diagnostic.IDE1006.severity = error
 
 dotnet_style_prefer_collection_expression = when_types_exactly_match
@@ -58,3 +59,6 @@ dotnet_diagnostic.DWARD0006.severity = error
 
 [*/Tests/**.cs]
 dotnet_diagnostic.DWARD0006.severity = error
+
+[**/Migrations/*.cs]
+generated_code = true

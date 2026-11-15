@@ -1,8 +1,9 @@
 # Skills
 
 Project-agnostic agent skills I use across my projects. `csharp-standards`,
-`feature-specs`, and `mutation-testing` are included in every project. Godot-related
-skills are included only in Godot projects, and `blazor-frontend` only in Blazor projects.
+`feature-specs`, `mutation-testing`, `typescript-standards`, and `ui-design` are
+included in every project. Godot-related skills are included only in Godot projects,
+and `blazor-frontend` only in Blazor projects.
 
 ## Testing
 

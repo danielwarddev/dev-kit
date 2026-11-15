@@ -28,6 +28,8 @@ When_ComputeHash_Called_Then_Returns_Sha256_Hex_String
 - Use Arrange/Act/Assert without label comments. Omit phase-separating blank lines
   when each phase is one line (including two-line Act/Assert tests); otherwise
   separate phases and logical groups within substantial setup.
+- Assertions during setup or between actions are a code smell; consider splitting
+  the test when they reveal separate behaviors.
 - Keep trivial setup inline. Extract helpers only for meaningful repetition or
   clearer intent. For shared setup, initialize class-level doubles and the subject
   in the constructor; xUnit creates a fresh instance per test.

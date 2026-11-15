@@ -30,6 +30,10 @@ cohesive seams, not arbitrary line counts. Keep extracted parsers, mappers, and
 other collaborators in the same feature folder/namespace; leave the service
 orchestrating them.
 
+EF Core entity classes are an explicit exception: each may have its own file even
+when small. Put entity files in an `Entities` folder, and do not merge them merely
+to satisfy colocation. Supporting non-entity types still follow the normal rules.
+
 Each class should have one reason to change. More than one or two private helpers
 is a signal to reconsider responsibilities, not a hard limit. Extract a cohesive,
 meaningful concern when that improves the design, not merely to reduce a count.
