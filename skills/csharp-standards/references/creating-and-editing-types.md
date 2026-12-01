@@ -38,6 +38,10 @@ Each class should have one reason to change. More than one or two private helper
 is a signal to reconsider responsibilities, not a hard limit. Extract a cohesive,
 meaningful concern when that improves the design, not merely to reduce a count.
 
+Consider public operations and private helpers together. Distinct inputs, page
+layouts, or business rules may change independently, even with few helpers. A
+broad label such as "reads pages" does not establish a single responsibility.
+
 ## Placement and declarations
 
 - Use existing projects; add a class library only for a genuine requirement.
