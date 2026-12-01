@@ -7,6 +7,9 @@ such as `Process` or `Get` that require reading the body. Prefer names like `Rea
 `GetNutritionAmount`, or `ParseShipDate`. Correct unclear names in methods you edit;
 a narrowly named class alone does not rescue an ambiguous operation.
 
+Do not nest ternary expressions. Use straightforward conditional branches or a
+readable switch expression, preserving the intended precedence of checks.
+
 Use private methods for reusable class operations. Reserve local functions for
 genuinely local control flow or closures.
 

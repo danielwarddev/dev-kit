@@ -25,10 +25,24 @@ wired concrete classes. Construct parsers, repositories, clients, and other
 dependencies at the composition root, not inside their consuming service.
 Avoid global mutable state and static service locators hiding dependencies.
 
-Do not create a mapper/service merely to move a few field lookups out of its only
-caller. Direct raw-model construction belongs in the owning external-data adapter
-unless mapping has meaningful reusable or independently testable behavior.
+Extract cohesive concerns with independently changing rules or testable behavior,
+even when they have only one caller. Keep the consuming service focused on
+orchestration. Do not create a mapper/service merely to move a few field lookups;
+direct raw-model construction belongs in the owning external-data adapter unless
+mapping has meaningful reusable or independently testable behavior.
 
 Normalization/interpretation needed for validation belongs in the validator;
 return the validated representation instead of requiring callers to prepare the
 validator's internal data shape.
+
+## Results and presentation boundaries
+
+Return explicit results for expected rejection or validation outcomes, including
+the reason when useful. Let the caller decide how to present the failure, return
+an HTTP response, or exit. Do not use exceptions for these normal decisions;
+unexpected operational failures may still propagate as exceptions.
+
+The backend/BFF sends structured domain data, not UI-formatted labels or
+concatenated display strings. For example, return a numeric value and its unit
+as separate fields rather than a formatted display string. The frontend owns
+presentation formatting; this does not prohibit meaningful error messages.

@@ -1,5 +1,13 @@
 # Types and File Placement
 
+## Naming
+
+Name types and properties for their domain role and exact meaning, not only their
+representation. Prefer `SavedRecords` over `RecordStoreState` for persisted records and
+`DenyReason` over `Reason` when the value specifically explains a denial. Avoid
+names whose other domain meanings obscure the type's responsibility. Correct
+ambiguous names in types and members being edited; leave unrelated names alone.
+
 ## Colocate by default
 
 Put supporting interfaces, records, DTOs, options, exceptions, enums, and helpers in

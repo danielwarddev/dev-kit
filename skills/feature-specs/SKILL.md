@@ -244,3 +244,8 @@ same workflow for all its requirements:
 4. Check off only the numbered requirements that are demonstrably true, and say which
   numbers you checked. For a dotted request, leave other requirements untouched and
   mark the spec Delivered only when all its requirements are demonstrably complete.
+5. After each slice, complete the final-diff review required by `AGENTS.md`, report
+   the completed scope and audit, and stop for the user's review. A request to
+   implement a whole spec does not authorize proceeding through every slice
+   without pausing; continue only when the user explicitly authorizes the next
+   slice or multiple slices.
