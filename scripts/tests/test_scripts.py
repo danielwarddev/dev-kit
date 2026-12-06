@@ -1,7 +1,9 @@
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -36,6 +38,50 @@ def run_bash(directory, command, *arguments, timeout=600):
     )
 
 
+class PluginTests(unittest.TestCase):
+    def test_generated_plugin_packages_match_canonical_skills(self):
+        result = subprocess.run(
+            [sys.executable, str(KIT / "scripts" / "build_plugins.py"), "--check"],
+            cwd=KIT, capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(shutil.which("claude"), "Requires Claude Code")
+    def test_claude_validates_plugin_and_marketplace(self):
+        with tempfile.TemporaryDirectory(prefix="dev-kit-claude-") as directory:
+            environment = ENVIRONMENT | {"CLAUDE_CONFIG_DIR": directory}
+            paths = [KIT, *sorted((KIT / "plugins").iterdir())]
+            for path in paths:
+                result = subprocess.run(
+                    [shutil.which("claude"), "plugin", "validate", str(path)],
+                    cwd=directory, env=environment, capture_output=True,
+                    text=True, encoding="utf-8", errors="replace", timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(shutil.which("copilot"), "Requires Copilot CLI")
+    def test_copilot_discovers_all_plugin_skills(self):
+        with tempfile.TemporaryDirectory(prefix="dev-kit-copilot-") as directory:
+            environment = ENVIRONMENT | {
+                "COPILOT_HOME": str(Path(directory) / "home"),
+                "COPILOT_CACHE_HOME": str(Path(directory) / "cache"),
+                "COPILOT_PLUGIN_DIR_ONLY": "true",
+            }
+            for plugin in sorted((KIT / "plugins").iterdir()):
+                result = subprocess.run(
+                    [shutil.which("copilot"), "--plugin-dir", str(plugin),
+                     "skill", "list", "--json"],
+                    cwd=directory, env=environment, capture_output=True,
+                    text=True, encoding="utf-8", errors="replace", timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                discovered = {skill["name"] for skill in json.loads(result.stdout)
+                              if skill["source"] == "plugin"}
+                expected = {path.name for path in (plugin / "skills").iterdir()
+                            if path.is_dir() and (path / "SKILL.md").is_file()}
+                self.assertEqual(discovered, expected, plugin.name)
+
+
 @unittest.skipUnless(BASH and shutil.which("dotnet"), "Requires Bash and .NET")
 class ScriptTests(unittest.TestCase):
     def setUp(self):
@@ -46,82 +92,46 @@ class ScriptTests(unittest.TestCase):
     def assert_succeeded(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_defaults_include_godot_reference_only_in_godot_mode(self):
-        for mode in ("", "--godot"):
-            with self.subTest(mode=mode):
-                target = self.root / ("godot" if mode else "standard")
-                target.mkdir()
-                for _ in range(2):
-                    self.assert_succeeded(run_bash(
-                        self.root,
-                        'bash "$(native_path "$1")" "$(native_path "$2")" "${@:3}"',
-                        KIT / "scripts" / "apply-project-files", target,
-                        *([mode] if mode else []),
-                    ))
-                skill = target / ".claude" / "skills" / "csharp-standards"
-                self.assertEqual(
-                    (skill / "references" / "godot-development.md").exists(),
-                    bool(mode),
-                )
-                self.assertEqual(
-                    "godot-development.md" in (skill / "SKILL.md").read_text(),
-                    bool(mode),
-                )
-                self.assertEqual(
-                    (skill / "references" / "writing-csharp.md").read_bytes(),
-                    (KIT / "skills" / "csharp-standards" / "references"
-                     / "writing-csharp.md").read_bytes(),
-                )
+    def test_defaults_copy_config_without_project_skills(self):
+        target = self.root / "standard"
+        target.mkdir()
+        for _ in range(2):
+            self.assert_succeeded(run_bash(
+                self.root,
+                'bash "$(native_path "$1")" "$(native_path "$2")"',
+                KIT / "scripts" / "apply-project-files", target,
+            ))
+        self.assertFalse((target / ".claude" / "skills").exists())
+        for name in (".editorconfig", "Directory.Build.props", "AGENTS.md", "CLAUDE.md"):
+            self.assertEqual(
+                (target / name).read_bytes(), (KIT / "config" / name).read_bytes(),
+            )
 
-    def test_defaults_include_blazor_skill_only_in_blazor_mode(self):
-        for mode in ("", "--godot", "--blazor"):
-            with self.subTest(mode=mode):
-                target = self.root / (mode.lstrip("-") or "standard")
-                target.mkdir()
-                for _ in range(2):
-                    self.assert_succeeded(run_bash(
-                        self.root,
-                        'bash "$(native_path "$1")" "$(native_path "$2")" "${@:3}"',
-                        KIT / "scripts" / "apply-project-files", target,
-                        *([mode] if mode else []),
-                    ))
-                skill = target / ".claude" / "skills" / "blazor-frontend"
-                self.assertEqual(skill.exists(), mode == "--blazor")
-                if mode == "--blazor":
-                    source = KIT / "skills" / "blazor-frontend"
-                    for file in source.rglob("*"):
-                        if file.is_file():
-                            self.assertEqual(
-                                (skill / file.relative_to(source)).read_bytes(),
-                                file.read_bytes(),
-                            )
-                    (skill / "SKILL.md").write_text("custom Blazor skill", encoding="utf-8")
-                    self.assert_succeeded(run_bash(
-                        self.root,
-                        'bash "$(native_path "$1")" "$(native_path "$2")" --blazor',
-                        KIT / "scripts" / "apply-project-files", target,
-                    ))
-                    self.assertEqual((skill / "SKILL.md").read_text(), "custom Blazor skill")
-
-    def test_defaults_include_shared_skills_in_every_mode(self):
-        for mode in ("", "--godot", "--blazor"):
-            with self.subTest(mode=mode):
-                target = self.root / (mode.lstrip("-") or "standard")
-                target.mkdir()
-                self.assert_succeeded(run_bash(
-                    self.root,
-                    'bash "$(native_path "$1")" "$(native_path "$2")" "${@:3}"',
-                    KIT / "scripts" / "apply-project-files", target,
-                    *([mode] if mode else []),
-                ))
-                for name in ("mutation-testing", "typescript-standards", "ui-design"):
-                    source = KIT / "skills" / name
-                    skill = target / ".claude" / "skills" / name
-                    for file in source.rglob("*"):
-                        if file.is_file():
-                            self.assertEqual(
-                                (skill / file.relative_to(source)).read_bytes(), file.read_bytes(),
-                            )
+    def test_blazor_wrapper_applies_defaults(self):
+        command = '''
+            dotnet() {
+                if [[ "$1" == new ]]; then
+                    while [[ $# -gt 0 ]]; do
+                        if [[ "$1" == -o ]]; then
+                            mkdir -p "$2"
+                            return
+                        fi
+                        shift
+                    done
+                    return 1
+                fi
+            }
+            export -f dotnet
+            bash "$(native_path "$1")" -n Example -o "$(native_path "$2")" --skip-package-update
+        '''
+        self.assert_succeeded(run_bash(
+            self.root, command,
+            KIT / "scripts" / "new-ai-ready-mudblazor-app", self.root,
+        ))
+        self.assertEqual(
+            (self.root / "Example" / "AGENTS.md").read_bytes(),
+            (KIT / "config" / "AGENTS.md").read_bytes(),
+        )
 
     def test_defaults_preserve_existing_files_and_skill_directories(self):
         target = self.root / "existing project"
@@ -186,36 +196,7 @@ class ScriptTests(unittest.TestCase):
                                 (output / filename).read_bytes(),
                                 (KIT / "config" / filename).read_bytes(),
                             )
-                    skills = output / ".claude" / "skills"
-                    self.assertEqual(skills.exists(), not skip_solution)
-                    if not skip_solution:
-                        self.assertEqual(
-                            sorted(path.name for path in skills.iterdir()),
-                            (["blazor-frontend"] if starter == "mudblazor" else [])
-                            + ["csharp-standards", "feature-specs", "mutation-testing",
-                               "typescript-standards", "ui-design"],
-                        )
-                        for skill in skills.iterdir():
-                            source = KIT / "skills" / skill.name
-                            for file in source.rglob("*"):
-                                if file.is_file() and "__pycache__" not in file.parts and file.suffix not in (".pyc", ".pyo"):
-                                    if skill.name == "csharp-standards":
-                                        if file.name == "godot-development.md":
-                                            self.assertFalse((skill / file.relative_to(source)).exists())
-                                            continue
-                                        if file.name == "SKILL.md":
-                                            self.assertEqual(
-                                                (skill / "SKILL.md").read_text(),
-                                                "".join(
-                                                    line for line in file.read_text().splitlines(keepends=True)
-                                                    if not (line.startswith("|") and "godot-development.md" in line)
-                                                ),
-                                            )
-                                            continue
-                                    self.assertEqual(
-                                        (skill / file.relative_to(source)).read_bytes(),
-                                        file.read_bytes(),
-                                    )
+                    self.assertFalse((output / ".claude" / "skills").exists())
                     for project in output.glob("*/*.csproj"):
                         references = ET.parse(project).findall(".//PackageReference")
                         analyzer = next(
@@ -344,14 +325,7 @@ class ScriptTests(unittest.TestCase):
                     KIT / "scripts" / "godotcsharp", engine, *args,
                 )
                 self.assert_succeeded(result)
-                skills = root / ".claude" / "skills"
-                self.assertEqual(
-                    sorted(path.name for path in skills.iterdir()),
-                    ["aseprite", "csharp-standards", "feature-specs", "godot-engine",
-                     "godot-playtesting", "mutation-testing", "pixel-art-design", "strudel-music",
-                     "typescript-standards", "ui-design"],
-                )
-                self.assertEqual(list(skills.rglob("__pycache__")), [])
+                self.assertFalse((root / ".claude" / "skills").exists())
                 for filename in ("AGENTS.md", "CLAUDE.md", "Directory.Build.props"):
                     self.assertEqual(
                         (root / filename).read_bytes(),

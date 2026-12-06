@@ -1,0 +1,34 @@
+{
+  "name": "dward-dev-kit",
+  "description": "Optional development plugins grouped by project type",
+  "owner": {
+    "name": "danielwarddev"
+  },
+  "plugins": [
+    {
+      "name": "dev-kit-core",
+      "source": "./plugins/dev-kit-core",
+      "description": "Project-agnostic"
+    },
+    {
+      "name": "dev-kit-dotnet",
+      "source": "./plugins/dev-kit-dotnet",
+      "description": "C# and .NET development"
+    },
+    {
+      "name": "dev-kit-blazor",
+      "source": "./plugins/dev-kit-blazor",
+      "description": "Blazor frontend development"
+    },
+    {
+      "name": "dev-kit-typescript",
+      "source": "./plugins/dev-kit-typescript",
+      "description": "TypeScript and React development"
+    },
+    {
+      "name": "dev-kit-godot",
+      "source": "./plugins/dev-kit-godot",
+      "description": "Godot development, game art, and audio"
+    }
+  ]
+}

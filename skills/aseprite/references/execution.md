@@ -6,10 +6,10 @@ Aseprite with Lua scripting support and Python 3.13+ are required. Python standa
 library modules suffice except for text/font operations, which require Pillow.
 No MCP, uv project, dotenv, HTTP client, or custom CLI is needed.
 
-Use the skill's actual base directory when setting `$scripts`:
+Set `$scripts` to the `scripts` directory beside this skill's `SKILL.md`:
 
 ```powershell
-$scripts = Join-Path (Get-Location) '.claude\skills\aseprite\scripts'
+$scripts = 'C:\path\to\aseprite\scripts'
 $env:PYTHONPATH = $scripts
 $env:ASEPRITE_PATH = 'C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe'
 & $env:ASEPRITE_PATH --version
@@ -50,7 +50,7 @@ artifacts and run it with the same environment. No file should be added to the
 project just to invoke the skill.
 
 ```powershell
-$env:PYTHONPATH = Join-Path (Get-Location) '.claude\skills\aseprite\scripts'
+$env:PYTHONPATH = $scripts
 $env:ASEPRITE_PATH = 'C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe'
 @'
 import asyncio

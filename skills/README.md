@@ -1,9 +1,9 @@
 # Skills
 
-Project-agnostic agent skills I use across my projects. `csharp-standards`,
-`feature-specs`, `mutation-testing`, `typescript-standards`, and `ui-design` are
-included in every project. Godot-related skills are included only in Godot projects,
-and `blazor-frontend` only in Blazor projects.
+
+Skills I use across my projects. This folder is the source of truth for the skills; the skills in the plugin folders are merely copied from here. See the root README for which plugins have what skills.
+
+After making changes to skills in this folder, run `python .\scripts\build_plugins.py` to recreate the plugin folders with the new content.
 
 ## Testing
 
@@ -21,7 +21,4 @@ python -m unittest discover -s .\skills\godot-engine\scripts\tests -v
 # Pixel-art profile/validation helpers (rendering tests skip without ASEPRITE_PATH)
 python -B -m unittest discover -s .\skills\pixel-art-design\scripts\tests -p 'test_*.py' -v
 
-# Skill selection and copy-preservation checks
-python -m unittest discover -s .\scripts\tests -p test_scripts.py -k test_defaults_preserve -v
-python -m unittest discover -s .\scripts\tests -p test_scripts.py -k test_godot_bootstrap -v
 ```

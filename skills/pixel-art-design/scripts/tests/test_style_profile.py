@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -66,6 +67,21 @@ class StyleProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_or_create(target)
         self.assertFalse(target.exists())
+
+    def test_default_profile_is_created_in_the_current_project(self):
+        with tempfile.TemporaryDirectory(prefix="art-project-") as directory:
+            project = Path(directory)
+            hints = project / "hints.json"
+            hints.write_text(json.dumps(DIRECTION), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", str(SKILL_ROOT / "scripts" / "prototype_art.py"),
+                 "profile", "--hints", str(hints)],
+                cwd=project, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                json.loads((project / PROFILE_PATH).read_text()), json.loads(result.stdout),
+            )
 
     def test_new_genre_can_bootstrap_from_its_own_template(self):
         with tempfile.TemporaryDirectory(prefix="genre-profile-") as directory:

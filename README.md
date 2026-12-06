@@ -49,11 +49,12 @@ bash install
 
 ## Skills
 
-Common skills I use across my .NET projects. Some are Godot-specific, so I use a script to install the skills, which removes the Godot glossary entries from AGENTS.md if it's not a Godot project.
+Common skills I use across my .NET projects. They are organized into plugins by the type of project that uses them.
 
 | Skill | Description |
 | --- | --- |
 | [aseprite](skills/aseprite/SKILL.md) | This is a skill port of [diivi/aseprite-mcp](https://github.com/diivi/aseprite-mcp). Perform Aseprite commands to create pixel art. Requires Aseprite. |
+| [blazor-frontend](skills/blazor-frontend/SKILL.md) | General Blazor standards. |
 | [csharp-standards](skills/csharp-standards/SKILL.md) | General C# standards for things like creating types, writing tests, project structure, and more. |
 | [feature-specs](skills/feature-specs/SKILL.md) | Creating feature specifications using simple numbered-bullet requirements without technical details that just describe the desired behavior. Made to be easy for a human to scan and avoid specifying details upfront before implementation. In theory, this helps the specs not become outdated and avoids putting too much thought into them before implementation. |
 | [godot-engine](skills/godot-engine/SKILL.md) | This is a skill port of [Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp). Perform actions with the Godot engine, like run engine commands, and manage projects, scenes, and resources. |
@@ -63,6 +64,18 @@ Common skills I use across my .NET projects. Some are Godot-specific, so I use a
 | [strudel-music](skills/strudel-music/SKILL.md) | Requires Node.js. Instructs AI on both how to use [Strudel](https://strudel.cc) and how to design nice-sounding music and sound effects (again, nice enough for prototypes!) with it. Will look for and download to `~/.strudel-skill-soundfonts` (configurable with `STRUDEL_SOUNDFONT_DIR`) multiple SoundFonts it can use to make music with. These are placed in your user folder, independent of the dev-kit, so they aren't duplicated in each project, as they can add up in size. If the SoundFont license is not one that grants commercial permission to use, it will alert the user. |
 | [typescript-standards](skills/typescript-standards/SKILL.md) | General TypeScript and React standards. |
 | [ui-design](skills/ui-design/SKILL.md) | Language-agnostic guidance for designing UI. |
+
+## Plugins
+
+The plugins in which the skills are organized. They are all inside the `dward-dev-kit` marketplace.
+
+| Plugin | Skills |
+| --- | --- |
+| `dev-kit-core` | [feature-specs](skills/feature-specs/SKILL.md) |
+| `dev-kit-dotnet` | [csharp-standards](skills/csharp-standards/SKILL.md), [mutation-testing](skills/mutation-testing/SKILL.md) |
+| `dev-kit-blazor` | [blazor-frontend](skills/blazor-frontend/SKILL.md), [ui-design](skills/ui-design/SKILL.md) |
+| `dev-kit-typescript` | [typescript-standards](skills/typescript-standards/SKILL.md), [ui-design](skills/ui-design/SKILL.md) |
+| `dev-kit-godot` | [godot-engine](skills/godot-engine/SKILL.md), [godot-playtesting](skills/godot-playtesting/SKILL.md), [aseprite](skills/aseprite/SKILL.md), [pixel-art-design](skills/pixel-art-design/SKILL.md), [strudel-music](skills/strudel-music/SKILL.md), [ui-design](skills/ui-design/SKILL.md) |
 
 ## Analyzers
 
@@ -102,30 +115,27 @@ Custom Rosyln analyzers (and code fixes where relevant) with some standards I li
 
 Note: The MudBlazor test project currently specifies AngleSharp 1.5.0 to avoid the vulnerable 1.4.0 dependency selected by bUnit 2.7.2 (GHSA-pgww-w46g-26qg).
 
-## Shared configuration
+## Shared files apart from plugins
 
-There are some files that projects or solutions share and should always be copied over, in addition to the agent skills. The `apply-project-files` script below brings these over into a project (in addition to the agent skills).
+Aside from the plugins, there are some files that all project types share and should always be copied over. The `apply-project-files` script copies these files into a project if missing. These files are:
 
 | File | Description |
 | --- | --- |
-| `.editorconfig` | C# preferences.`DWARD0006` is on for test projects. |
+| `.editorconfig` | C# preferences.`DWARD0006` is turned on for test projects only. |
 | `Directory.Build.props` | Treat warnings as errors and enforce code style during builds. |
 | `AGENTS.md` | AI instructions; self-explanatory. |
 | `CLAUDE.md` | Just points to `@AGENTS.md`, if using Claude Code. |
-| `skills/` | Includes `csharp-standards`, `feature-specs`, `mutation-testing`, `typescript-standards`, and `ui-design` for all projects; `blazor-frontend` for Blazor projects; and `aseprite`, `godot-engine`, `godot-playtesting`, `pixel-art-design`, and `strudel-music` for Godot projects. Non-Godot projects omit the `godot-development` reference and table entry from `csharp-standards`. |
 
 ## Scripts
 
-Bash scripts for general helpfulness, and also to be used in conjunction with the .NET templates to bring in everything I want for the projects. Running a script will  create a new project using one of the .NET templates, update all the Nuget packages to the latest stable version, and bring over the `.editorconfig` file, `Directory.Build.props` file, and agent instructions (skills and `AGENTS.md`).
+Bash scripts for general helpfulness, and also to be used in conjunction with the .NET templates to bring in everything I want for the projects. Running a script will create a new project using one of the .NET templates, update all the Nuget packages to the latest stable version, bring over the above shared files, and add the relevant plugins.
 
 | Script | Arguments | Description |
 | --- | --- | --- |
 | `ghinit` | `[--localOnly] [--private] [--blog]` | Initializes a new git repo, adds a .gitignore, pushes to a new GitHub repo, and sets a relevant README if it's for one of my blog posts. Also used by `godotcsharp` (see below section). |
 | `new-ai-ready-app` | `-t <template> -n <name>` | The shared implementation behind the below row. Creates a new project from a .NET template then runs the `update-packages` and `apply-project-files` scripts. |
 | `new-ai-ready-<apptype>-app` | | Small scripts which just set which .NET template to use and then call `new-ai-ready-app`. |
-| `apply-project-files` | `<directory> [--godot\|--blazor]` | Copies `.editorconfig`, `Directory.Build.props`, `AGENTS.md`, `CLAUDE.md`, and the relevant agent skills into the project. |
-| `pull-project-files` | `[project-directory]` | Convenience script since I don't like using plugins for a central skill location - instead, I like to edit the skills on the fly as needed from any project. This script allows me to pull the latest skills, `AGENTS.md`, and `.editorconfig` into the current directory. The push script below allows me to send the current directory's above files to this repo so I can update them. |
-| `push-project-files` | `<dev-kit-repo> [project-directory]` | See above |
+| `apply-project-files` | `<directory>` | Copies `.editorconfig`, `Directory.Build.props`, `AGENTS.md`, and `CLAUDE.md` if missing. |
 | `update-packages` | `[directory]` | Runs `dotnet package update --project` on `.csproj` files in the directory, which updates package sto their latest stable version, regardless of their version in the .NET template. |
 
 

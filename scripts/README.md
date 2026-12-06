@@ -1,6 +1,14 @@
 # Scripts
 
-Bash helpers creating the .NET templates and adding some additional files and updating Nuget packages.
+Bash helpers for creating the .NET templates, adding some additional files, and updating Nuget packages.
+
+## Plugin packages
+
+`skills/` contains the canonical skill sources. The root `plugins/` directory and
+`.claude-plugin/marketplace.json` are generated copies for distribution. After
+changing a skill or plugin grouping, run `python .\scripts\build_plugins.py`.
+Use `python .\scripts\build_plugins.py --check` to verify the generated packages
+without changing files.
 
 ## Testing
 
@@ -11,11 +19,11 @@ several minutes. Godot setup checks require `godot-mono` on PATH.
 # Project-script tests only
 python -m unittest discover -s .\scripts\tests -p test_scripts.py -v
 
+# Project config copying and existing skill preservation tests
+python -m unittest discover -s .\scripts\tests -p test_scripts.py -k test_defaults -v
+
 # Installer tests only
 python -m unittest discover -s .\scripts\tests -p test_install.py -v
-
-# Pull/push project file tests only
-python -m unittest discover -s .\scripts\tests -p test_sync_skills.py -v
 
 # All test suites
 python -m unittest discover -s .\scripts\tests -v
@@ -23,7 +31,9 @@ python -m unittest discover -s .\scripts\tests -v
 
 Project script tests create temporary generated projects to run against. They build projects and invoke their tests, and cover:
 
-- Config/skill preservation,
+- Plugin skills matching the skills/ folder and that AI can see them
+- Missing config files getting copied over
+- Existing config and skills not being touched
 - Package updates
 - Failure propagation
 - Local Git initialization

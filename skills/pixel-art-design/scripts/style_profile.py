@@ -5,7 +5,7 @@ import re
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-PROFILE_ROOT = SKILL_ROOT.parent.parent / "art-profiles"
+PROFILE_ROOT = Path(".claude") / "art-profiles"
 PROFILE_PATH = PROFILE_ROOT / "project-style.json"
 TEMPLATE_PATH = SKILL_ROOT / "references" / "style-profile-template.json"
 

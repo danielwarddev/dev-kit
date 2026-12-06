@@ -293,7 +293,7 @@ for repo_file in .gitattributes .runsettings; do
   copy_resource "$repo_file" "$ROOT"
   log "ensured $repo_file"
 done
-bash "$SCRIPT_DIR/apply-project-files" "$ROOT" --godot
+bash "$SCRIPT_DIR/apply-project-files" "$ROOT"
 
 # -------------------------------------------------------------------------
 # 3. Point project.godot at the solution one level up.

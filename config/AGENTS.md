@@ -1,7 +1,8 @@
 # Project Guidance
 
-Read the matching skill before starting work. Skills live in `.claude/skills/`;
-each skill routes to its own references.
+Read the matching installed skill before starting work; each skill routes to its
+own references. Install the dev-kit plugin or plugins relevant to the project
+type to make the matching shared skills available.
 
 ## Planning and scope
 

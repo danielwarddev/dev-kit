@@ -35,7 +35,8 @@ use any names (for example `vehicles` or `ui`). Bootstrapping with any of these
 sections missing or empty fails and writes nothing.
 
 ```powershell
-python '.claude\skills\pixel-art-design\scripts\prototype_art.py' profile --project 'My prototype' --hints 'C:\temp\art-hints.json'
+$pixelScripts = 'C:\path\to\pixel-art-design\scripts'
+python "$pixelScripts\prototype_art.py" profile --project 'My prototype' --hints 'C:\temp\art-hints.json'
 ```
 
 The command copies `references\style-profile-template.json`, merges the
@@ -48,13 +49,14 @@ when useful, a project-owned template rather than blindly inheriting another
 project's choices:
 
 ```powershell
-python '.claude\skills\pixel-art-design\scripts\prototype_art.py' --profile '.claude\art-profiles\genre-style.json' --template '.claude\art-profiles\genre-template.json' profile --hints 'C:\temp\genre-hints.json'
+python "$pixelScripts\prototype_art.py" --profile '.claude\art-profiles\genre-style.json' --template '.claude\art-profiles\genre-template.json' profile --hints 'C:\temp\genre-hints.json'
 ```
 
 Templates are reusable starting preferences, not mandatory resolutions, palettes,
 or geometry. Adapt provisional choices to the request. Copying the skill does
-not copy active profiles. Default paths are resolved beside the installed
-`.claude\skills` directory, independent of shell cwd.
+not copy active profiles. Set `$pixelScripts` to this skill's actual `scripts`
+directory and run from the project root; the default profile is relative to that
+working directory. Use `--profile` with an absolute path when running elsewhere.
 
 ## Author and inspect a new subject
 
@@ -102,10 +104,11 @@ it does not turn that subject's drawing code into a reusable design requirement.
 ## Mechanical checks and visual judgment
 
 ```powershell
-python '.claude\skills\pixel-art-design\scripts\prototype_art.py' validate 'C:\temp\scene-preview.png' --opaque --scale-source 'C:\temp\scene-native.png' --scale 4
-python '.claude\skills\pixel-art-design\scripts\prototype_art.py' validate 'C:\temp\new-sprite.png'
-python -B -m unittest discover -s '.claude\skills\pixel-art-design\scripts\tests' -p 'test_*.py'
-python -B -m unittest discover -s '.claude\skills\aseprite\scripts\tests' -p 'test_*.py'
+$asepriteScripts = 'C:\path\to\aseprite\scripts'
+python "$pixelScripts\prototype_art.py" validate 'C:\temp\scene-preview.png' --opaque --scale-source 'C:\temp\scene-native.png' --scale 4
+python "$pixelScripts\prototype_art.py" validate 'C:\temp\new-sprite.png'
+python -B -m unittest discover -s "$pixelScripts\tests" -p 'test_*.py'
+python -B -m unittest discover -s "$asepriteScripts\tests" -p 'test_*.py'
 ```
 
 Standalone sprites and unused atlas slots may intentionally be transparent.
