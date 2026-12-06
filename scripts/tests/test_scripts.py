@@ -102,7 +102,8 @@ class ScriptTests(unittest.TestCase):
                 KIT / "scripts" / "apply-project-files", target,
             ))
         self.assertFalse((target / ".claude" / "skills").exists())
-        for name in (".editorconfig", "Directory.Build.props", "AGENTS.md", "CLAUDE.md"):
+        self.assertFalse((target / "CLAUDE.md").exists())
+        for name in (".editorconfig", "Directory.Build.props", "AGENTS.md"):
             self.assertEqual(
                 (target / name).read_bytes(), (KIT / "config" / name).read_bytes(),
             )
@@ -137,6 +138,7 @@ class ScriptTests(unittest.TestCase):
         target = self.root / "existing project"
         target.mkdir()
         (target / "AGENTS.md").write_text("custom instructions", encoding="utf-8")
+        (target / "CLAUDE.md").write_text("custom Claude instructions", encoding="utf-8")
         skill = target / ".claude" / "skills" / "csharp-standards"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("custom skill", encoding="utf-8")
@@ -149,6 +151,7 @@ class ScriptTests(unittest.TestCase):
                 KIT / "scripts" / "apply-project-files", target,
             ))
         self.assertEqual((target / "AGENTS.md").read_text(), "custom instructions")
+        self.assertEqual((target / "CLAUDE.md").read_text(), "custom Claude instructions")
         self.assertEqual((skill / "SKILL.md").read_text(), "custom skill")
         self.assertEqual(sorted(path.name for path in skill.iterdir()), ["SKILL.md", "references"])
         self.assertEqual((references / "godot-development.md").read_text(), "custom reference")
@@ -189,7 +192,7 @@ class ScriptTests(unittest.TestCase):
                     )
                     self.assert_succeeded(result)
                     output = self.root / name
-                    for filename in (".editorconfig", "Directory.Build.props", "AGENTS.md", "CLAUDE.md"):
+                    for filename in (".editorconfig", "Directory.Build.props", "AGENTS.md"):
                         self.assertEqual((output / filename).exists(), not skip_solution)
                         if not skip_solution:
                             self.assertEqual(
@@ -197,6 +200,7 @@ class ScriptTests(unittest.TestCase):
                                 (KIT / "config" / filename).read_bytes(),
                             )
                     self.assertFalse((output / ".claude" / "skills").exists())
+                    self.assertFalse((output / "CLAUDE.md").exists())
                     for project in output.glob("*/*.csproj"):
                         references = ET.parse(project).findall(".//PackageReference")
                         analyzer = next(
@@ -326,7 +330,8 @@ class ScriptTests(unittest.TestCase):
                 )
                 self.assert_succeeded(result)
                 self.assertFalse((root / ".claude" / "skills").exists())
-                for filename in ("AGENTS.md", "CLAUDE.md", "Directory.Build.props"):
+                self.assertFalse((root / "CLAUDE.md").exists())
+                for filename in ("AGENTS.md", "Directory.Build.props"):
                     self.assertEqual(
                         (root / filename).read_bytes(),
                         (KIT / "config" / filename).read_bytes(),

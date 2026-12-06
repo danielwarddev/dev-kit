@@ -124,7 +124,6 @@ Aside from the plugins, there are some files that all project types share and sh
 | `.editorconfig` | C# preferences.`DWARD0006` is turned on for test projects only. |
 | `Directory.Build.props` | Treat warnings as errors and enforce code style during builds. |
 | `AGENTS.md` | AI instructions; self-explanatory. |
-| `CLAUDE.md` | Just points to `@AGENTS.md`, if using Claude Code. |
 
 ## Scripts
 
@@ -135,7 +134,7 @@ Bash scripts for general helpfulness, and also to be used in conjunction with th
 | `ghinit` | `[--localOnly] [--private] [--blog]` | Initializes a new git repo, adds a .gitignore, pushes to a new GitHub repo, and sets a relevant README if it's for one of my blog posts. Also used by `godotcsharp` (see below section). |
 | `new-ai-ready-app` | `-t <template> -n <name>` | The shared implementation behind the below row. Creates a new project from a .NET template then runs the `update-packages` and `apply-project-files` scripts. |
 | `new-ai-ready-<apptype>-app` | | Small scripts which just set which .NET template to use and then call `new-ai-ready-app`. |
-| `apply-project-files` | `<directory>` | Copies `.editorconfig`, `Directory.Build.props`, `AGENTS.md`, and `CLAUDE.md` if missing. |
+| `apply-project-files` | `<directory>` | Copies `.editorconfig`, `Directory.Build.props`, and `AGENTS.md` if missing. |
 | `update-packages` | `[directory]` | Runs `dotnet package update --project` on `.csproj` files in the directory, which updates package sto their latest stable version, regardless of their version in the .NET template. |
 
 

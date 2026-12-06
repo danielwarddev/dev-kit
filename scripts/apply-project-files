@@ -4,7 +4,6 @@
 # - .editorconfig
 # - Directory.Build.props
 # - AGENTS.md
-# - CLAUDE.md
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,9 +25,9 @@ copy_missing() {
     fi
 }
 
-for name in .editorconfig Directory.Build.props AGENTS.md CLAUDE.md; do
+for name in .editorconfig Directory.Build.props AGENTS.md; do
     [[ -f "$kit_dir/config/$name" ]] || { echo "Missing config/$name" >&2; exit 1; }
 done
-for name in .editorconfig Directory.Build.props AGENTS.md CLAUDE.md; do
+for name in .editorconfig Directory.Build.props AGENTS.md; do
     copy_missing "$kit_dir/config/$name" "$target/$name"
 done
