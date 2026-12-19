@@ -38,7 +38,8 @@ code was reviewed while writing it. A separate agent is not required.
 5. Run relevant validators and tests. Resolve review findings or report what
    remains unverified; do not present unverified requirements as passed.
 
-Include the recorded audit as a compact table in the final reply, identifying the
+Include a concise explanation of what changed and why for each task file in the
+final reply, alongside the recorded audit as a compact table identifying the
 reviewed files and skill/reference paths. Passing tests alone do not establish
 compliance with design or behavior rules. If a finding requires edits, leave the
 read-only pass, make the fix, and review the updated diff before finishing.
