@@ -69,6 +69,13 @@ Misleading: When_Normalized_And_Bank_Amounts_Differ_Then_Refund_Validation_Uses_
 - Assert observable values/state/output. Use `BeEquivalentTo` for several properties
   when clearer than individual assertions. Use `Received`/`DidNotReceive` only when
   the interaction itself is the behavior and cannot otherwise be observed.
+- At public boundaries with meaningful input or state rules, test public behavior
+  directly with representative accepted, rejected, and boundary cases for each
+  distinct rule or outcome. A happy-path test alone is insufficient when the
+  boundary has meaningful rejection paths; caller tests verify integration but do
+  not replace focused unit coverage. Cover behavioral decisions, not every
+  implementation branch, and avoid duplicating exhaustive case matrices at higher
+  test levels.
 - Before declaring completion, cover all behavior introduced by the change,
   including supporting validation, not just the current requirement's happy path.
   Check relevant rejected inputs, empty/unavailable/boundary cases, and mixed
