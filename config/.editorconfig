@@ -23,6 +23,7 @@ dotnet_diagnostic.IDE0305.severity = none
 dotnet_diagnostic.IDE0306.severity = error
 
 dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
 dotnet_naming_style.private_field.capitalization = camel_case
 dotnet_naming_style.private_field.required_prefix = _
 
@@ -37,6 +38,11 @@ dotnet_naming_symbols.members.applicable_accessibilities = *
 dotnet_naming_rule.members.symbols = members
 dotnet_naming_rule.members.style = pascal_case
 dotnet_naming_rule.members.severity = error
+
+dotnet_naming_symbols.parameters.applicable_kinds = parameter
+dotnet_naming_rule.parameters.symbols = parameters
+dotnet_naming_rule.parameters.style = camel_case
+dotnet_naming_rule.parameters.severity = error
 
 dotnet_naming_symbols.private_fields.applicable_kinds = field
 dotnet_naming_symbols.private_fields.applicable_accessibilities = private
